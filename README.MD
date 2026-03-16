@@ -33,13 +33,14 @@ Some components for stereo matching and optical flow are based on code from [uni
 1. Install dependencies on a machine with a NVidia GPU using e.g. conda. Note that `habitat-sim` is required only for the interactive demo and the synthetic pre-training data generation. If you don't plan to use it, you can ignore the line installing it and use a more recent python version.
 
 ```bash
-conda create -n croco python=3.7 cmake=3.14.0
+conda create -n croco python=3.10 -y
 conda activate croco
-conda install habitat-sim headless -c conda-forge -c aihabitat
-conda install pytorch torchvision -c pytorch
-conda install notebook ipykernel matplotlib
-conda install ipywidgets widgetsnbextension
-conda install scikit-learn tqdm quaternion opencv # only for pretraining / habitat data generation
+conda install pytorch torchvision pytorch-cuda=12.1 -c pytorch -c nvidia -y
+conda install -c nvidia cuda-toolkit=12.1 -y
+conda install ninja cmake=3.14.0 -y
+conda install notebook ipykernel matplotlib ipywidgets widgetsnbextension -y
+
+python -c "import torch; print(f'PyTorch CUDA available: {torch.cuda.is_available()}'); print(f'PyTorch CUDA version: {torch.version.cuda}')"
 
 ```
 

@@ -42,6 +42,33 @@ cache_dir = "./data/stereoflow/datasets_stereo_cache/"
 in1k_mean = torch.tensor([0.485, 0.456, 0.406]).view(3,1,1)
 in1k_std =  torch.tensor([0.229, 0.224, 0.225]).view(3,1,1)
 def img_to_tensor(img):
+    """
+    Convert an image to a normalized torch tensor (C,H,W) in float32.
+
+    Accepts:
+      - PIL.Image.Image (any mode; converted to RGB)
+      - NumPy arrays shaped (H,W), (H,W,1), (H,W,3), (H,W,4)
+    """
+    # Handle PIL images (including RGBA / L / etc.)
+    if isinstance(img, Image.Image):
+        img = np.asarray(img.convert("RGB"))
+
+    # Handle numpy arrays
+    if isinstance(img, np.ndarray):
+        if img.ndim == 2:
+            # grayscale HxW -> HxWx3
+            img = np.repeat(img[:, :, None], 3, axis=2)
+        elif img.ndim == 3:
+            if img.shape[2] == 1:
+                img = np.repeat(img, 3, axis=2)
+            elif img.shape[2] == 4:
+                # RGBA -> RGB
+                img = img[:, :, :3]
+
+        # Ensure NumPy array is writable/contiguous (PIL -> np.asarray can yield read-only views)
+        if (not img.flags.writeable) or (not img.flags["C_CONTIGUOUS"]):
+            img = np.ascontiguousarray(img).copy()
+
     img = torch.from_numpy(img).permute(2, 0, 1).float() / 255.
     img = (img-in1k_mean)/in1k_std
     return img
